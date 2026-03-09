@@ -11,8 +11,8 @@ import polars as pl
 from apx.datasource.finmind.api import fetch_raw
 from apx.datasource.finmind.continuous_contract import (
     extend_futures,
-    get_contract_for_date,
     get_continuous_contract_series,
+    get_contract_for_date,
 )
 from apx.datasource.finmind.process import ProcessTwFuturesTick
 

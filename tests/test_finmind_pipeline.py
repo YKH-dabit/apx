@@ -5,7 +5,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from apx.datasource.finmind.pipeline import run_tick_to_ohlcv
+from apx.datasource.finmind.pipeline import run_tick_to_ohlcv, run_tick_to_ohlcv_chunked
 from apx.datasource.finmind.tick_to_ohlcv import TickToOHLCV
 from apx.data import DataRegistry
 
@@ -103,6 +103,26 @@ def test_registry_resample_extra_columns(raw_tick_for_pipeline: Path) -> None:
     assert "vwap" in df.columns
     assert "tick_count" in df.columns
     assert len(df) <= 2
+
+
+def test_run_tick_to_ohlcv_chunked(raw_tick_for_pipeline: Path) -> None:
+    """run_tick_to_ohlcv_chunked produces same output as run_tick_to_ohlcv (memory-safe)."""
+    processed_dir = raw_tick_for_pipeline / "processed"
+    report = run_tick_to_ohlcv_chunked(
+        symbol="MTX",
+        data_dir=raw_tick_for_pipeline,
+        base_path=processed_dir,
+        start_date="2024-01-02",
+        end_date="2024-01-02",
+        group_n=1,
+        instrument={"exchange": "TAIFEX", "point_value": 50},
+    )
+    assert report.output_rows == 2
+    assert "year=2024" in report.partitions_written
+    reg = DataRegistry(processed_dir)
+    df = reg.load("futures", "MTX", start="2024-01-01", end="2024-12-31")
+    assert len(df) == 2
+    assert "vwap" in df.columns
 
 
 def test_symbols_with_column(raw_tick_for_pipeline: Path) -> None:

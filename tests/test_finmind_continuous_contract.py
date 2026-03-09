@@ -5,8 +5,8 @@ import pytest
 
 from apx.datasource.finmind.continuous_contract import (
     extend_futures,
-    get_contract_for_date,
     get_continuous_contract_series,
+    get_contract_for_date,
 )
 
 

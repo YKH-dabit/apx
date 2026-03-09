@@ -30,7 +30,8 @@ def extend_futures(df: pl.DataFrame) -> pl.DataFrame:
     if "contract_date" not in df.columns:
         return df
 
-    df = df.filter(~pl.col("contract_date").str.contains("/"))
+    df = df.filter((~pl.col("contract_date").str.contains("/")) & 
+    (~pl.col("contract_date").str.contains("W")))
     if df.is_empty():
         return df
 

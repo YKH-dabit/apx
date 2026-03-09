@@ -60,7 +60,11 @@ class FinMindTickSource(Source):
 
         if not dfs:
             return pl.DataFrame()
-        out = pl.concat(dfs)
+        # Concat incrementally to avoid holding all dfs in memory at once
+        out = dfs[0]
+        for i in range(1, len(dfs)):
+            out = pl.concat([out, dfs[i]])
+            dfs[i] = None  # release reference for GC
         sort_col = "date" if "date" in out.columns else "match_time"
         if sort_col in out.columns:
             out = out.sort(sort_col)

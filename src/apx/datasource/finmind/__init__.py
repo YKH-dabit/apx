@@ -11,7 +11,11 @@ from apx.datasource.finmind.fetch import (
     fetch_tick_range,
     fetch_tick_single_day,
 )
-from apx.datasource.finmind.pipeline import run_fetch_tick, run_tick_to_ohlcv
+from apx.datasource.finmind.pipeline import (
+    run_fetch_tick,
+    run_tick_to_ohlcv,
+    run_tick_to_ohlcv_chunked,
+)
 from apx.datasource.finmind.process import ProcessTwFuturesTick
 from apx.datasource.finmind.source import FinMindTickSource
 from apx.datasource.finmind.tick_to_ohlcv import TickToOHLCV
@@ -27,6 +31,7 @@ __all__ = [
     "fetch_tick_range",
     "run_fetch_tick",
     "run_tick_to_ohlcv",
+    "run_tick_to_ohlcv_chunked",
     "ProcessTwFuturesTick",
     "TickToOHLCV",
     "FinMindTickSource",
