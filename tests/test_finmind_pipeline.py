@@ -6,7 +6,7 @@ import polars as pl
 import pytest
 
 from apx.datasource.finmind.pipeline import run_tick_to_ohlcv
-from apx.datasource.finmind.process import ProcessTwFuturesTick
+from apx.datasource.finmind.tick_to_ohlcv import TickToOHLCV
 from apx.data import DataRegistry
 
 
@@ -15,7 +15,6 @@ def raw_tick_for_pipeline(tmp_path: Path) -> Path:
     """Create raw tick with match_time (already processed)."""
     raw_dir = tmp_path / "taiwan_futures_tick" / "raw" / "MTX"
     raw_dir.mkdir(parents=True, exist_ok=True)
-    from datetime import datetime
     df = pl.DataFrame({
         "date": [
             "2024-01-02 08:45:01",
@@ -50,3 +49,74 @@ def test_run_tick_to_ohlcv(raw_tick_for_pipeline: Path) -> None:
     base_cols = ["timestamp", "open", "high", "low", "close", "volume"]
     for c in base_cols:
         assert c in df.columns
+
+    # Extra columns from TickToOHLCV
+    assert "vwap" in df.columns
+    assert "tick_count" in df.columns
+
+    # Catalog schema.extra
+    cols = reg.columns("futures", "MTX")
+    assert "vwap" in cols["extra"]
+    assert "tick_count" in cols["extra"]
+
+    # column_info
+    info = reg.column_info("futures", "MTX", "vwap")
+    assert info["source"] == "computed"
+    assert info["compute_transform"] == "TickToOHLCV"
+
+    # load(columns="base")
+    df_base = reg.load("futures", "MTX", start="2024-01-01", end="2024-12-31", columns="base")
+    assert list(df_base.columns) == base_cols
+
+    # load(columns=[...])
+    df_partial = reg.load("futures", "MTX", start="2024-01-01", end="2024-12-31", columns=["timestamp", "close", "vwap"])
+    assert list(df_partial.columns) == ["timestamp", "close", "vwap"]
+
+
+def test_tick_to_ohlcv_extra_columns() -> None:
+    """TickToOHLCV.extra_columns returns vwap, tick_count, stddev, skewness, kurtosis."""
+    t = TickToOHLCV(group_n=1)
+    ec = t.extra_columns
+    assert "vwap" in ec
+    assert "tick_count" in ec
+    assert "stddev" in ec
+    assert "skewness" in ec
+    assert "kurtosis" in ec
+    assert ec["vwap"]["source"] == "computed"
+    assert ec["tick_count"]["dtype"] == "int64"
+
+
+def test_registry_resample_extra_columns(raw_tick_for_pipeline: Path) -> None:
+    """Resample preserves extra columns with correct agg (tick_count=sum, vwap=last)."""
+    processed_dir = raw_tick_for_pipeline / "processed"
+    run_tick_to_ohlcv(
+        symbol="MTX",
+        data_dir=raw_tick_for_pipeline,
+        base_path=processed_dir,
+        start_date="2024-01-02",
+        end_date="2024-01-02",
+        group_n=1,
+        instrument={"exchange": "TAIFEX", "point_value": 50},
+    )
+    reg = DataRegistry(processed_dir)
+    df = reg.load("futures", "MTX", start="2024-01-01", end="2024-12-31", resolution="5min")
+    assert "vwap" in df.columns
+    assert "tick_count" in df.columns
+    assert len(df) <= 2
+
+
+def test_symbols_with_column(raw_tick_for_pipeline: Path) -> None:
+    """symbols_with_column returns symbols that have the extra column."""
+    processed_dir = raw_tick_for_pipeline / "processed"
+    run_tick_to_ohlcv(
+        symbol="MTX",
+        data_dir=raw_tick_for_pipeline,
+        base_path=processed_dir,
+        start_date="2024-01-02",
+        end_date="2024-01-02",
+        group_n=1,
+        instrument={"exchange": "TAIFEX", "point_value": 50},
+    )
+    reg = DataRegistry(processed_dir)
+    syms = reg.symbols_with_column("vwap")
+    assert ("futures", "MTX") in syms

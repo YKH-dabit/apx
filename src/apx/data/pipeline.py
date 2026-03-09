@@ -106,9 +106,6 @@ class DataSourcePipeline:
 
     def run(self) -> RunReport:
         """Execute full pipeline: read -> transform -> write -> update catalog."""
-        from apx.data.sources import Source
-        from apx.data.transforms import Transform
-        from apx.data.sink import Sink
 
         t0 = time.perf_counter()
         df = self.source.read()
@@ -130,6 +127,32 @@ class DataSourcePipeline:
                 outliers_handled += getattr(t, "last_outliers_handled", 0)
 
         output_rows = len(df)
+        from apx.data.schema import BASE_COLUMNS
+
+        extra_names = [c for c in df.columns if c not in BASE_COLUMNS]
+        schema_extra: dict[str, dict] = {}
+
+        if hasattr(self.source, "extra_columns"):
+            for k, v in (getattr(self.source, "extra_columns") or {}).items():
+                if k in extra_names:
+                    schema_extra[k] = dict(v)
+
+        for t in self.transforms:
+            ec = getattr(t, "extra_columns", None) or {}
+            for k, v in ec.items():
+                if k in extra_names:
+                    schema_extra[k] = dict(v)
+
+        for col in extra_names:
+            if col not in schema_extra:
+                dtype_str = str(df[col].dtype) if col in df.columns else "unknown"
+                schema_extra[col] = {
+                    "dtype": dtype_str,
+                    "source": "raw",
+                    "description": "",
+                    "nullable": bool(df[col].null_count() > 0) if col in df.columns else False,
+                }
+
         summary = self.sink.write(
             df,
             symbol=self.source.symbol,
@@ -140,6 +163,7 @@ class DataSourcePipeline:
                     "source_type": self.source.metadata().get("source_type", "Source"),
                     "transforms": [x.name for x in self.transforms],
                 },
+                "schema_extra": schema_extra,
             },
         )
         self.sink.update_catalog(summary)

@@ -1,7 +1,6 @@
 """Tests for ProcessTwFuturesTick."""
 
 import polars as pl
-import pytest
 
 from apx.datasource.finmind.process import ProcessTwFuturesTick
 

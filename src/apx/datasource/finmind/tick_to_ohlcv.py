@@ -27,6 +27,46 @@ class TickToOHLCV(Transform):
     def description(self) -> str:
         return f"Aggregate tick to {self.group_n}-min OHLCV bars"
 
+    @property
+    def extra_columns(self) -> dict[str, dict]:
+        return {
+            "vwap": {
+                "dtype": "float64",
+                "source": "computed",
+                "description": "Volume-weighted average price",
+                "nullable": False,
+                "compute_transform": "TickToOHLCV",
+            },
+            "tick_count": {
+                "dtype": "int64",
+                "source": "computed",
+                "description": "Number of ticks in bar",
+                "nullable": False,
+                "compute_transform": "TickToOHLCV",
+            },
+            "stddev": {
+                "dtype": "float64",
+                "source": "computed",
+                "description": "Price std dev in bar",
+                "nullable": False,
+                "compute_transform": "TickToOHLCV",
+            },
+            "skewness": {
+                "dtype": "float64",
+                "source": "computed",
+                "description": "Price skewness in bar",
+                "nullable": False,
+                "compute_transform": "TickToOHLCV",
+            },
+            "kurtosis": {
+                "dtype": "float64",
+                "source": "computed",
+                "description": "Price kurtosis in bar",
+                "nullable": False,
+                "compute_transform": "TickToOHLCV",
+            },
+        }
+
     def apply(self, df: pl.DataFrame) -> pl.DataFrame:
         if "match_time" not in df.columns or "price" not in df.columns or "volume" not in df.columns:
             return df

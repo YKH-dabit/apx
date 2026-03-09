@@ -1,10 +1,10 @@
 """Tests for DataSource pipeline and DataRegistry."""
 
-from pathlib import Path
 
 import polars as pl
 import pytest
 
+from apx.core import FeatureKey
 from apx.data import (
     AssetClass,
     CSVSource,
@@ -15,7 +15,6 @@ from apx.data import (
     TimezoneNormalize,
 )
 from apx.wire import Wire
-from tests.conftest import default_profile
 
 
 @pytest.fixture
@@ -93,6 +92,46 @@ def test_wire_run_with_data_source(tmp_data_dir, default_profile) -> None:
     assert ctx._data_source["asset_class"] == "futures"
     assert ctx._data_source["symbol"] == "ES"
     assert ctx._data_source["row_count"] == 3
+
+
+def test_wire_run_extra_columns(default_profile) -> None:
+    """Wire.run puts all columns (including extra) into raw stage."""
+    bars = pl.DataFrame({
+        "timestamp": [0, 1, 2],
+        "open": [100.0, 100.1, 100.2],
+        "high": [100.2, 100.3, 100.4],
+        "low": [99.9, 100.0, 100.1],
+        "close": [100.1, 100.2, 100.3],
+        "volume": [1000.0, 1100.0, 1200.0],
+        "vwap": [100.05, 100.15, 100.25],
+    })
+    wire = Wire(default_profile)
+    ctx = wire.run(bars)
+    assert ctx.has(FeatureKey("raw", "vwap"))
+    vwap = ctx.get(FeatureKey("raw", "vwap"))
+    assert len(vwap) == 3
+    assert list(vwap) == [100.05, 100.15, 100.25]
+
+
+def test_registry_load_columns_base(tmp_data_dir) -> None:
+    """DataRegistry.load(columns="base") returns only OHLCV."""
+    reg = DataRegistry(tmp_data_dir / "processed")
+    df = reg.load("futures", "ES", start="2024-01-01", end="2024-12-31", columns="base")
+    assert list(df.columns) == ["timestamp", "open", "high", "low", "close", "volume"]
+
+
+def test_registry_column_info_missing_raises(tmp_data_dir) -> None:
+    """DataRegistry.column_info raises KeyError for non-existent extra column."""
+    reg = DataRegistry(tmp_data_dir / "processed")
+    with pytest.raises(KeyError, match="does not have column 'funding_rate'"):
+        reg.column_info("futures", "ES", "funding_rate")
+
+
+def test_registry_load_nonexistent_extra_raises(tmp_data_dir) -> None:
+    """DataRegistry.load(columns=[...]) raises KeyError when requesting non-existent extra."""
+    reg = DataRegistry(tmp_data_dir / "processed")
+    with pytest.raises(KeyError, match="does not have column 'funding_rate'"):
+        reg.load("futures", "ES", start="2024-01-01", end="2024-12-31", columns=["timestamp", "close", "funding_rate"])
 
 
 def test_pipeline_dry_run(tmp_data_dir) -> None:

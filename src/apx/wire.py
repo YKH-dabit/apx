@@ -215,16 +215,14 @@ class Wire:
         if data_source is not None:
             ctx._data_source = data_source
 
-        raw_cols = ["timestamp", "open", "high", "low", "close", "volume"]
-        for col in raw_cols:
-            if col in bars.columns:
-                ctx.put(
-                    FeatureKey("raw", col),
-                    bars[col],
-                    deps=[],
-                    warmup=0,
-                    description=f"Raw {col}",
-                )
+        for col in bars.columns:
+            ctx.put(
+                FeatureKey("raw", col),
+                bars[col],
+                deps=[],
+                warmup=0,
+                description=f"Raw {col}",
+            )
 
         registry = _get_fn_registry()
 

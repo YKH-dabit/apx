@@ -3,7 +3,6 @@
 from datetime import datetime
 
 import polars as pl
-import pytest
 
 from apx.datasource.finmind.tick_to_ohlcv import TickToOHLCV
 

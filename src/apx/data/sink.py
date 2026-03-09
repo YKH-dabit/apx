@@ -26,6 +26,7 @@ class WriteSummary:
     partition_details: dict[str, dict] = field(default_factory=dict)
     instrument: dict | None = None
     pipeline_config: dict | None = None
+    schema_extra: dict[str, dict] = field(default_factory=dict)
 
 
 class Sink(ABC):
@@ -137,9 +138,9 @@ class HiveParquetSink(Sink):
             }
 
         total_rows = len(df)
-        ts_min, ts_max = df["timestamp"].min(), df["timestamp"].max()
         instrument = metadata.get("instrument", {})
         pipeline_config = metadata.get("pipeline_config", {})
+        schema_extra = metadata.get("schema_extra", {})
 
         return WriteSummary(
             symbol=symbol,
@@ -149,6 +150,7 @@ class HiveParquetSink(Sink):
             partition_details=partition_details,
             instrument=instrument or None,
             pipeline_config=pipeline_config or None,
+            schema_extra=schema_extra,
         )
 
     def update_catalog(self, summary: WriteSummary) -> None:

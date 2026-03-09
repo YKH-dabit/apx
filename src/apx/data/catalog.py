@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from apx.data.asset_class import get_session, get_time_partition
+from apx.data.schema import BASE_COLUMNS
 from apx.data.sink import WriteSummary
 
 
@@ -60,6 +61,7 @@ class Catalog:
             all_ends = [d["end"] for d in summary.partition_details.values()]
             ts_range = [min(all_starts), max(all_ends)]
         now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        schema_extra = getattr(summary, "schema_extra", None) or {}
         catalog["asset_classes"][ac]["symbols"][summary.symbol] = {
             "partitions": partitions,
             "total_rows": total_rows,
@@ -68,6 +70,10 @@ class Catalog:
             "instrument": summary.instrument or {},
             "last_updated": now,
             "pipeline_config": summary.pipeline_config or {},
+            "schema": {
+                "base": list(BASE_COLUMNS),
+                "extra": schema_extra,
+            },
         }
         catalog["updated_at"] = now
         self.save(catalog)

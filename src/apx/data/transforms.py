@@ -26,6 +26,11 @@ class Transform(ABC):
     def apply(self, df: pl.DataFrame) -> pl.DataFrame:
         ...
 
+    @property
+    def extra_columns(self) -> dict[str, dict]:
+        """Optional. Return {col_name: {dtype, source, description, ...}} for computed extra columns."""
+        return {}
+
 
 class TimezoneNormalize(Transform):
     """Convert timestamp from tz_source to UTC."""
