@@ -1,0 +1,34 @@
+[source]
+type = "CSVSource"
+path = "raw/test.csv"
+symbol = "ES"
+asset_class = "futures"
+timestamp_col = "datetime"
+tz_source = "US/Eastern"
+
+[source.column_map]
+datetime = "timestamp"
+Open = "open"
+High = "high"
+Low = "low"
+Last = "close"
+Volume = "volume"
+
+[source.instrument]
+exchange = "CME"
+point_value = 50.0
+tick_size = 0.25
+currency = "USD"
+
+[[transforms]]
+type = "TimezoneNormalize"
+tz_source = "US/Eastern"
+
+[[transforms]]
+type = "SchemaValidate"
+
+[sink]
+type = "HiveParquetSink"
+base_path = "data/processed/"
+compression = "zstd"
+overwrite = true

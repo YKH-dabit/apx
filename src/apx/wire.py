@@ -199,14 +199,21 @@ class Wire:
             created_at=datetime.now(timezone.utc).isoformat(),
         )
 
-    def run(self, bars: pl.DataFrame, validate_before: bool = False) -> Context:
-        """Execute pipeline. Returns Context."""
+    def run(
+        self,
+        bars: pl.DataFrame,
+        validate_before: bool = False,
+        data_source: dict | None = None,
+    ) -> Context:
+        """Execute pipeline. Returns Context. data_source from DataRegistry for provenance."""
         if validate_before:
             errs = self.validate()
             if errs:
                 raise ValueError("Validation failed:\n" + "\n".join(errs))
 
         ctx = Context(label=self._profile_name)
+        if data_source is not None:
+            ctx._data_source = data_source
 
         raw_cols = ["timestamp", "open", "high", "low", "close", "volume"]
         for col in raw_cols:

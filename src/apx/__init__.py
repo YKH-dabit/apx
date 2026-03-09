@@ -12,6 +12,8 @@ from apx.profile import (
 )
 from apx.wire import Wire
 
+from apx.data import DataRegistry, DataSourcePipeline
+
 __all__ = [
     "FeatureKey",
     "FeatureMeta",
@@ -23,4 +25,6 @@ __all__ = [
     "ResolvedProfile",
     "PatchRecord",
     "Wire",
+    "DataRegistry",
+    "DataSourcePipeline",
 ]
