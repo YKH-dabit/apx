@@ -14,5 +14,9 @@ wheels/
 # Environment variables
 .env
 
+# Temporary files
+.tmp/
+_test.py
+
 # Data
 .data/
