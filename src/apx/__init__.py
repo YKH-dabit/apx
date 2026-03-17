@@ -1,20 +1,24 @@
 """AlphaContext - Context-driven feature pipeline for backtesting."""
 
-from apx.core import FeatureKey, FeatureMeta
 from apx.context import Context
 from apx.context_view import ContextView
+from apx.contract import DEFAULT_CONTRACT_SPEC, ContractSpec
+from apx.core import FeatureKey, FeatureMeta
+from apx.data import DataRegistry, DataSourcePipeline
+from apx.defaults import (
+    STANDARD_EXECUTION,
+    STANDARD_SIZING,
+    STANDARD_TRANSFORM,
+    make_signal_profile,
+)
 from apx.profile import (
-    FeatureSpec,
-    StageProfile,
     ContainerProfile,
-    ResolvedProfile,
+    FeatureSpec,
     PatchRecord,
+    ResolvedProfile,
+    StageProfile,
 )
 from apx.wire import Wire
-from apx.contract import ContractSpec, DEFAULT_CONTRACT_SPEC
-from apx.defaults import make_signal_profile, STANDARD_EXECUTION, STANDARD_SIZING, STANDARD_TRANSFORM
-
-from apx.data import DataRegistry, DataSourcePipeline
 
 __all__ = [
     "FeatureKey",

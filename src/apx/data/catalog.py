@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from apx.data.asset_class import get_session, get_time_partition
@@ -60,7 +60,7 @@ class Catalog:
             all_starts = [d["start"] for d in summary.partition_details.values()]
             all_ends = [d["end"] for d in summary.partition_details.values()]
             ts_range = [min(all_starts), max(all_ends)]
-        now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        now = datetime.now(UTC).isoformat().replace("+00:00", "Z")
         schema_extra = getattr(summary, "schema_extra", None) or {}
         catalog["asset_classes"][ac]["symbols"][summary.symbol] = {
             "partitions": partitions,

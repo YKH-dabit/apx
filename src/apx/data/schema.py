@@ -50,8 +50,8 @@ def validate_schema(
             raise SchemaValidationError("; ".join(errors))
 
     if check_ohlc_consistency:
-        o, h, l, c = df["open"], df["high"], df["low"], df["close"]
-        bad_low = (l > o) | (l > c)
+        o, h, lo, c = df["open"], df["high"], df["low"], df["close"]
+        bad_low = (lo > o) | (lo > c)
         bad_high = (h < o) | (h < c)
         if bad_low.any() or bad_high.any():
             bad_rows = (bad_low | bad_high).arg_true()

@@ -9,9 +9,9 @@ import polars as pl
 
 from apx.contract import ContractSpec
 from apx.core import FeatureKey
+from apx.evaluation.metrics import PerformanceMetrics
 from apx.profile import ContainerProfile, FeatureSpec, StageProfile
 from apx.wire import Wire
-from apx.evaluation.metrics import PerformanceMetrics
 from apx.workflow.sink import OutcomeSink
 
 if TYPE_CHECKING:

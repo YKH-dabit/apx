@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-
 from apx.compute import register
 from apx.context import Context
 from apx.core import FeatureKey

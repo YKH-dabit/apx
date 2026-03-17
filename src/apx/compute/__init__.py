@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Callable
+from collections.abc import Callable
 
 _FN_REGISTRY: dict[str, Callable] = {}
 
@@ -24,7 +24,7 @@ def get_registry() -> dict[str, Callable]:
 
 def _register_builtins() -> None:
     """Register all built-in compute functions (import triggers @register decorators)."""
-    from apx.compute import execution, ensemble, risk, raw, signal, sizing, transform  # noqa: F401
+    from apx.compute import ensemble, execution, raw, risk, signal, sizing, transform  # noqa: F401
 
 
 _register_builtins()

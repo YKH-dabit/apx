@@ -92,7 +92,6 @@ def walk_forward_splits(
     ts = sorted_bars["timestamp"]
 
     test_size_pct = (1.0 - train_pct) / n_splits
-    train_size_pct = train_pct
 
     result: list[TimeRangeSplit] = []
 

@@ -5,9 +5,9 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+from apx.data import DataRegistry
 from apx.datasource.finmind.pipeline import run_tick_to_ohlcv, run_tick_to_ohlcv_chunked
 from apx.datasource.finmind.tick_to_ohlcv import TickToOHLCV
-from apx.data import DataRegistry
 
 
 @pytest.fixture
