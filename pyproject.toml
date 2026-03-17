@@ -33,4 +33,10 @@ packages = ["src/apx"]
 [dependency-groups]
 dev = ["ruff>=0.8.0", "pytest>=8.0.0"]
 
+[tool.uv.workspace]
+members = [
+    "strategies",
+    "experiments",
+]
+
 [tool.uv.sources]

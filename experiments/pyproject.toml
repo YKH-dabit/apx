@@ -1,0 +1,21 @@
+[project]
+name = "apx-experiments"
+version = "0.1.0"
+description = "Experimental research and prototyping with apx"
+requires-python = ">=3.14"
+dependencies = [
+    "apx",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/apx_experiments"]
+
+[dependency-groups]
+dev = ["pytest>=8.0.0"]
+
+[tool.uv.sources]
+apx = { workspace = true }
