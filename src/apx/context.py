@@ -12,6 +12,7 @@ import polars as pl
 from apx.core import FeatureKey, FeatureMeta
 
 if TYPE_CHECKING:
+    from apx.contract import ContractSpec
     from apx.profile import ResolvedProfile
 
 
@@ -63,6 +64,48 @@ class Context:
         self._overlay_columns: set[str] = set()
         self._profile: ResolvedProfile | None = profile
         self._label: str = label
+        self._date_range: tuple[str | None, str | None] = (None, None)
+        self._contract_spec: ContractSpec = self._resolve_contract_spec(base)
+        self._executed_until: str | None = self._resolve_executed_until(base)
+
+    def _resolve_executed_until(self, base: Context | None) -> str | None:
+        if base is not None and hasattr(base, "_executed_until"):
+            return base._executed_until
+        return None
+
+    def _resolve_contract_spec(self, base: Context | None) -> "ContractSpec":
+        from apx.contract import DEFAULT_CONTRACT_SPEC
+        if base is not None and hasattr(base, "_contract_spec"):
+            return base._contract_spec
+        return DEFAULT_CONTRACT_SPEC
+
+    @property
+    def contract_spec(self) -> "ContractSpec":
+        """Get contract specification."""
+        return self._contract_spec
+
+    @property
+    def point_value(self) -> float:
+        """Get contract multiplier (shortcut)."""
+        return self._contract_spec.point_value
+
+    @property
+    def executed_until(self) -> str | None:
+        """Last executed stage, or None if unknown."""
+        return self._executed_until
+
+    @property
+    def can_continue_from(self) -> list[str]:
+        """List of stages that can be continued from."""
+        from apx.wire import Wire
+        if self._executed_until is None:
+            return []
+        return Wire.stages_after(self._executed_until)
+
+    @property
+    def date_range(self) -> tuple[str | None, str | None]:
+        """回測日期範圍 (start, end)，ISO 格式。"""
+        return self._date_range
 
     def put(
         self,
@@ -218,6 +261,7 @@ class Context:
             "label": self._label,
             "profile": profile_data,
             "features": features_dict,
+            "contract_spec": self._contract_spec.to_dict(),
         }
         meta_str = json.dumps(meta_dict, indent=2)
         (p / "meta.json").write_text(meta_str, encoding="utf-8")
@@ -238,6 +282,9 @@ class Context:
         ctx = cls(label=meta_dict.get("label", ""))
         ctx._df = df
         ctx._overlay_columns = set(df.columns)
+        if "contract_spec" in meta_dict:
+            from apx.contract import ContractSpec
+            ctx._contract_spec = ContractSpec.from_dict(meta_dict["contract_spec"])
         for col_name in df.columns:
             if col_name in features:
                 fm = FeatureMeta.from_dict(features[col_name], col_name)
