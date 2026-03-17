@@ -9,8 +9,8 @@ import polars as pl
 
 from apx.contract import ContractSpec
 from apx.profile import ContainerProfile
-from apx.workflow.sink import OutcomeRecord, OutcomeSink
 from apx.workflow.single_instrument import SingleInstrumentRunner
+from apx.workflow.sink import OutcomeRecord, OutcomeSink
 
 if TYPE_CHECKING:
     from apx.data.registry import DataRegistry

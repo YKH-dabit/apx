@@ -4,16 +4,16 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import polars as pl
 
 if TYPE_CHECKING:
+    from apx.data.sink import Sink
     from apx.data.sources import Source
     from apx.data.transforms import Transform
-    from apx.data.sink import Sink
 
 
 @dataclass
@@ -168,7 +168,7 @@ class DataSourcePipeline:
         )
         self.sink.update_catalog(summary)
         duration = time.perf_counter() - t0
-        now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        now = datetime.now(UTC).isoformat().replace("+00:00", "Z")
         return RunReport(
             symbol=self.source.symbol,
             input_rows=input_rows,
@@ -214,16 +214,17 @@ class DataSourcePipeline:
     def from_config(cls, path: str | Path) -> DataSourcePipeline:
         """Load pipeline from TOML config file."""
         import tomllib
+
+        from apx.data.sink import HiveParquetSink
         from apx.data.sources import CSVSource, ParquetSource
         from apx.data.transforms import (
-            TimezoneNormalize,
-            ResampleOHLCV,
-            SessionFilter,
             GapFill,
             OutlierFilter,
+            ResampleOHLCV,
             SchemaValidate,
+            SessionFilter,
+            TimezoneNormalize,
         )
-        from apx.data.sink import HiveParquetSink
 
         path = Path(path)
         raw = path.read_bytes()

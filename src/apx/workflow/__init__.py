@@ -1,7 +1,5 @@
 """Workflow orchestrators for backtest runs."""
 
-from apx.workflow.sink import OutcomeRecord, OutcomeSink
-from apx.workflow.single_instrument import SingleInstrumentRunner, StrategyEntry
 from apx.workflow.multi_instrument import InstrumentConfig, MultiInstrumentRunner
 from apx.workflow.portfolio import (
     PortfolioConfig,
@@ -12,6 +10,8 @@ from apx.workflow.portfolio import (
     RiskModel,
 )
 from apx.workflow.search import ParameterSearchRunner, SearchSpace
+from apx.workflow.single_instrument import SingleInstrumentRunner, StrategyEntry
+from apx.workflow.sink import OutcomeRecord, OutcomeSink
 
 __all__ = [
     "OutcomeRecord",

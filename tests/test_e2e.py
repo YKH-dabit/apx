@@ -3,7 +3,6 @@
 import tempfile
 from pathlib import Path
 
-
 from apx import Context, Wire
 from apx.context_view import ContextView
 from apx.evaluation import evaluate_performance

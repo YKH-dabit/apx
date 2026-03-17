@@ -7,7 +7,7 @@ from typing import Any
 
 import polars as pl
 
-from apx.contract import ContractSpec, DEFAULT_CONTRACT_SPEC
+from apx.contract import DEFAULT_CONTRACT_SPEC, ContractSpec
 from apx.profile import ContainerProfile
 from apx.wire import Wire
 from apx.workflow.sink import OutcomeSink

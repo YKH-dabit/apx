@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import date, timedelta
 from pathlib import Path
-from typing import Callable
 
 import polars as pl
 
@@ -164,7 +164,7 @@ async def fetch_tick_range(
             if target
             else [lambda df: process.apply(df)]
         )
-        df = await fetch_tick_single_day(
+        _ = await fetch_tick_single_day(
             symbol=symbol,
             start_date=dt,
             token=token,

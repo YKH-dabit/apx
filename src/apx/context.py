@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -73,14 +73,14 @@ class Context:
             return base._executed_until
         return None
 
-    def _resolve_contract_spec(self, base: Context | None) -> "ContractSpec":
+    def _resolve_contract_spec(self, base: Context | None) -> ContractSpec:
         from apx.contract import DEFAULT_CONTRACT_SPEC
         if base is not None and hasattr(base, "_contract_spec"):
             return base._contract_spec
         return DEFAULT_CONTRACT_SPEC
 
     @property
-    def contract_spec(self) -> "ContractSpec":
+    def contract_spec(self) -> ContractSpec:
         """Get contract specification."""
         return self._contract_spec
 
@@ -129,7 +129,7 @@ class Context:
             key=key,
             deps=deps,
             warmup=warmup,
-            computed_at=datetime.now(timezone.utc).isoformat(),
+            computed_at=datetime.now(UTC).isoformat(),
             description=description,
         )
 

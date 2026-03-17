@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import polars as pl
 
 from apx.data.catalog import Catalog
 from apx.data.schema import BASE_COLUMNS
+
 
 def _parse_dt(s: str, end_of_day: bool = False) -> datetime:
     """Parse date/datetime string to timezone-aware UTC."""
@@ -18,7 +19,7 @@ def _parse_dt(s: str, end_of_day: bool = False) -> datetime:
     else:
         dt = datetime.fromisoformat(s + "T23:59:59.999999" if end_of_day else s + "T00:00:00")
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
+        dt = dt.replace(tzinfo=UTC)
     return dt
 
 

@@ -39,4 +39,12 @@ members = [
     "experiments",
 ]
 
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+ignore = ["E501"]
+
 [tool.uv.sources]

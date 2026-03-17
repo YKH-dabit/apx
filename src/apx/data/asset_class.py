@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import re
-from enum import Enum
+from enum import StrEnum
 
 
-class AssetClass(str, Enum):
+class AssetClass(StrEnum):
     """Asset class enum. Add new types only after defining session, partition, schema."""
 
     FUTURES = "futures"

@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from typing import Any, Callable
+from collections.abc import Callable
+from datetime import UTC, datetime
+from typing import Any
 
 import polars as pl
 
 from apx.context import Context
-from apx.contract import ContractSpec, DEFAULT_CONTRACT_SPEC
+from apx.contract import DEFAULT_CONTRACT_SPEC, ContractSpec
 from apx.core import FeatureKey
 from apx.profile import (
     ContainerProfile,
@@ -36,7 +37,7 @@ def _parse_dt(s: str, end_of_day: bool = False) -> datetime:
     else:
         dt = datetime.fromisoformat(s + "T23:59:59.999999" if end_of_day else s + "T00:00:00")
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
+        dt = dt.replace(tzinfo=UTC)
     return dt
 
 
@@ -97,7 +98,7 @@ class Wire:
             stage=stage,
             feature_name=None,
             params={"profile": profile.name},
-            timestamp=datetime.now(timezone.utc).isoformat(),
+            timestamp=datetime.now(UTC).isoformat(),
         ))
 
     def patch(self, stage: str, feature_name: str, **param_overrides: Any) -> None:
@@ -113,7 +114,7 @@ class Wire:
                     stage=stage,
                     feature_name=feature_name,
                     params=param_overrides,
-                    timestamp=datetime.now(timezone.utc).isoformat(),
+                    timestamp=datetime.now(UTC).isoformat(),
                 ))
                 return
         raise KeyError(f"Feature {feature_name} not found in stage {stage}")
@@ -128,7 +129,7 @@ class Wire:
             stage=stage,
             feature_name=spec.name,
             params=spec.params,
-            timestamp=datetime.now(timezone.utc).isoformat(),
+            timestamp=datetime.now(UTC).isoformat(),
         ))
 
     def remove_feature(self, stage: str, feature_name: str) -> None:
@@ -146,7 +147,7 @@ class Wire:
             stage=stage,
             feature_name=feature_name,
             params=None,
-            timestamp=datetime.now(timezone.utc).isoformat(),
+            timestamp=datetime.now(UTC).isoformat(),
         ))
 
     def _all_feature_specs(self) -> list[tuple[str, FeatureSpec]]:
@@ -248,7 +249,7 @@ class Wire:
             name=self._profile_name,
             stages=dict(self._stages),
             patches=list(self._patches),
-            created_at=datetime.now(timezone.utc).isoformat(),
+            created_at=datetime.now(UTC).isoformat(),
         )
 
     @staticmethod
