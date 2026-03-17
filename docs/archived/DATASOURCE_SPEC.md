@@ -1,3 +1,7 @@
+> **注意**：此文件已歸檔，僅供歷史參考，內容可能已過時。
+
+---
+
 # DataSource Pipeline & DataRegistry Specification
 
 ## 1. 定位與邊界

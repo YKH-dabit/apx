@@ -2,6 +2,15 @@
 
 以 Context 驅動的特徵 Pipeline，用於 CTA 回測。所有中間輸出（原始價格、技術指標、信號、倉位計算、風控）統一以特徵欄位表示，具備結構化 Key 與自動依賴追蹤。
 
+## 文件
+
+| 文件 | 說明 |
+|------|------|
+| [Getting Started](docs/getting-started.md) | 安裝、第一個 Pipeline、示範指令 |
+| [核心概念](docs/concepts.md) | FeatureKey、Context、Profile、Wire |
+| [功能介紹](docs/features.md) | Fork、Save/Load、Patch、Continue From、ContextView |
+| [Cookbook](docs/cookbook.md) | 自訂 compute 函數、策略比較、快取等常見情境 |
+
 ## 快速開始
 
 ```bash
@@ -33,7 +42,7 @@ print(report)
 | 指令 | 說明 |
 |------|------|
 | `uv run python main.py` | 以合成資料執行完整 Pipeline 示範 |
-| `uv run python demo.py` | 執行 docs/TESTING.md 中的測試情境 |
+| `uv run python demo.py` | 執行進階測試情境 |
 | `uv run pytest tests/ -v` | 執行核心框架單元測試 |
 | `uv run --package apx-strategies pytest strategies/tests/ -v` | 執行策略測試 |
 

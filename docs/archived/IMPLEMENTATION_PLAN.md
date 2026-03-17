@@ -1,3 +1,7 @@
+> **注意**：此文件已歸檔，僅供歷史參考，內容可能已過時。
+
+---
+
 # Implementation Plan: Context-Driven Feature Pipeline
 
 ## 1. 目標

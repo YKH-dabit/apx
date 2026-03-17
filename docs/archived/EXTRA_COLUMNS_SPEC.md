@@ -1,3 +1,7 @@
+> **注意**：此文件已歸檔，僅供歷史參考，內容可能已過時。
+
+---
+
 # Extra Columns Specification
 
 補充 DATASOURCE_SPEC：processed parquet 支援 base schema 之外的額外欄位。
